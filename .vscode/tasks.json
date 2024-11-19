@@ -1,0 +1,104 @@
+// See https://go.microsoft.com/fwlink/?LinkId=733558
+// for the documentation about the tasks.json format
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "watch",
+      "dependsOn": [
+        "watch:tsc",
+        "watch:esbuild"
+      ],
+      "presentation": {
+        "reveal": "never"
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "type": "shell",
+      "command": "pnpm",
+      "args": [
+        "run",
+        "watch:esbuild"
+      ],
+      "options": {
+        "shell": {
+          "executable": "/bin/bash",
+          "args": [
+            "-l",
+            "-c"
+          ]
+        }
+      },
+      "group": "build",
+      "problemMatcher": "$esbuild-watch",
+      "isBackground": true,
+      "label": "watch:esbuild",
+      "presentation": {
+        "group": "watch",
+        "reveal": "never"
+      }
+    },
+    {
+      "type": "shell",
+      "command": "pnpm",
+      "args": [
+        "run",
+        "watch:tsc"
+      ],
+      "options": {
+        "shell": {
+          "executable": "/bin/bash",
+          "args": [
+            "-l",
+            "-c"
+          ]
+        }
+      },
+      "group": "build",
+      "problemMatcher": "$tsc-watch",
+      "isBackground": true,
+      "label": "watch:tsc",
+      "presentation": {
+        "group": "watch",
+        "reveal": "never"
+      }
+    },
+    {
+      "type": "shell",
+      "command": "pnpm",
+      "args": [
+        "run",
+        "watch-tests"
+      ],
+      "options": {
+        "shell": {
+          "executable": "/bin/bash",
+          "args": [
+            "-l",
+            "-c"
+          ]
+        }
+      },
+      "problemMatcher": "$tsc-watch",
+      "isBackground": true,
+      "presentation": {
+        "reveal": "never",
+        "group": "watchers"
+      },
+      "group": "build",
+      "label": "npx: watch-tests"
+    },
+    {
+      "label": "tasks: watch-tests",
+      "dependsOn": [
+        "npx: watch-tests"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}
