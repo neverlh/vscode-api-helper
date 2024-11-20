@@ -12,6 +12,20 @@ export interface ProxyRule {
   secure?: boolean;
 }
 
+/** 代理服务器状态 */
+export enum PROXY_SERVER_STATUS {
+  /** 未启动 */
+  STOPPED = 'stopped',
+  /** 启动中 */
+  STARTING = 'starting',
+  /** 运行中 */
+  RUNNING = 'running',
+  /** 错误 */
+  ERROR = 'error',
+  /** 重启 */
+  RESTARTING = 'restarting',
+}
+
 /**
  * 环境配置
  */
@@ -46,7 +60,9 @@ export interface ApifoxConfig {
  * 完整配置文件结构
  */
 export interface ApiHelperConfig {
+  /** 环境配置 */
   environments: EnvironmentsConfig;
   apifox: ApifoxConfig
+  /** 代理服务器端口 */
   proxyServerPort?: number;
 }

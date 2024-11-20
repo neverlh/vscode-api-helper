@@ -18,6 +18,8 @@ export class ConfigManager implements vscode.Disposable {
   private readonly _disposables: vscode.Disposable[] = [];
   private readonly _onConfigChange = new vscode.EventEmitter<void>();
   public readonly onConfigChange = this._onConfigChange.event;
+  private readonly _onEnvironmentChange = new vscode.EventEmitter<void>();
+  public readonly onEnvironmentChange = this._onEnvironmentChange.event;
 
   constructor(context: vscode.ExtensionContext) {
     this.context = context;
@@ -197,6 +199,22 @@ export class ConfigManager implements vscode.Disposable {
 
     this.currentEnvironment = environmentName;
     await this.context.globalState.update(`lastEnvironment_${this.rootPath}`, environmentName);
+
+    this._onEnvironmentChange.fire();
+  }
+
+  /** 获取代理服务器端口 */
+  public getProxyServerPort() {
+    return this.config?.proxyServerPort || 3000;
+  }
+
+  /** 获取当前环境的代理规则 */
+  public getProxyRules() {
+    if (!this.config || !this.config.environments || !this.config.environments[this.currentEnvironment]) {
+      return {};
+    }
+
+    return this.config.environments[this.currentEnvironment];
   }
 
   public dispose() {
@@ -208,6 +226,7 @@ export class ConfigManager implements vscode.Disposable {
     this.configWatcher = null;
 
     this._onConfigChange.dispose();
+    this._onEnvironmentChange.dispose();
 
     // 重置状态
     this.config = null;

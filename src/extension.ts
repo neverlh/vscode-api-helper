@@ -2,17 +2,26 @@ import * as vscode from 'vscode';
 
 import { ConfigManager } from "./core/config-manager";
 import { StatusBarManager, SWITCH_ENVIRONMENT_COMMAND } from "./core/statusBar-manager";
+import { ProxyServer } from "./core/proxy-server";
 
 
 
-export function activate(context: vscode.ExtensionContext) {
-  const configManager = new ConfigManager(context);
 
-  const statusBarManager = new StatusBarManager(configManager);
+export async function activate(context: vscode.ExtensionContext) {
+  try {
+    const configManager = new ConfigManager(context);
 
-  registerCommands(context, { statusBarManager });
+    const statusBarManager = new StatusBarManager(configManager);
 
-  dispose(context, { statusBarManager, configManager });
+    const proxyServer = new ProxyServer(configManager);
+    await proxyServer.start();
+
+    registerCommands(context, { statusBarManager });
+
+    dispose(context, { statusBarManager, configManager });
+  } catch(error) {
+    console.error('扩展激活失败', error);
+  }
 }
 
 /** 资源释放 */
