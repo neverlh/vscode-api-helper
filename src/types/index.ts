@@ -1,3 +1,5 @@
+import { ApiPlatformConfig } from "./ApiPlatform";
+
 /**
  * 代理规则
  */
@@ -43,18 +45,6 @@ export interface EnvironmentsConfig {
   [environmentName: string]: Record<string, ProxyRule>
 }
 
-/**
- * Apifox配置
- */
-export interface ApifoxConfig {
-  baseUrl: string;
-  apiMap: {
-    projectId: string;
-    token: string;
-    apiPrefix: string | string[];
-  }[];
-}
-
 
 /** 
  * 完整配置文件结构
@@ -62,7 +52,8 @@ export interface ApifoxConfig {
 export interface ApiHelperConfig {
   /** 环境配置 */
   environments: EnvironmentsConfig;
-  apifox: ApifoxConfig
+  /** api接口平台配置 */
+  apiPlatform: ApiPlatformConfig;
   /** 代理服务器端口 */
   proxyServerPort?: number;
 }

@@ -1,11 +1,7 @@
 import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
-import {
-  ApiHelperConfig,
-  ApifoxConfig,
-  ProxyRule,
-} from '../types';
+import { ApiHelperConfig } from '../types';
 
 export class ConfigManager implements vscode.Disposable {
   private context: vscode.ExtensionContext;
@@ -203,6 +199,7 @@ export class ConfigManager implements vscode.Disposable {
     this._onEnvironmentChange.fire();
   }
 
+
   /** 获取代理服务器端口 */
   public getProxyServerPort() {
     return this.config?.proxyServerPort || 3000;
@@ -215,6 +212,24 @@ export class ConfigManager implements vscode.Disposable {
     }
 
     return this.config.environments[this.currentEnvironment];
+  }
+
+  /** 获取平台配置 */
+  public getApiPlatformConfig() {
+    return this.config?.apiPlatform || null;
+  }
+
+  /** 根据接口url获取对应项目配置 */
+  public getApiPlatformConfigByUrl(url: string) {
+    const apiPlatformConfig = this.getApiPlatformConfig();
+
+    return apiPlatformConfig?.apiMap?.find((api) => {
+      if (typeof api.apiPrefix === 'string') {
+        return url.startsWith(api.apiPrefix);
+      } else {
+        return api.apiPrefix.some((prefix) => url.startsWith(prefix));
+      }
+    });
   }
 
   public dispose() {

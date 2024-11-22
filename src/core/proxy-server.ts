@@ -268,6 +268,19 @@ export class ProxyServer implements vscode.Disposable {
       changeOrigin: rule.changeOrigin ?? true,
       secure: rule.secure ?? true,
       router: (req: any) => {
+        const useMock = req.headers['x-use-mock'] === 'true';
+
+        if (!useMock) {
+          return rule.target;
+        }
+
+        const apiConfig = this.configManager.getApiPlatformConfigByUrl(req.url);
+
+        if (apiConfig?.mockBaseUrl) {
+          return apiConfig.mockBaseUrl;
+        } 
+        
+        vscode.window.showErrorMessage('代理服务器未配置Mock基础URL, 接口转发到真实环境');
         return rule.target;
       },
     };
