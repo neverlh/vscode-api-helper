@@ -168,7 +168,7 @@ export class ConfigManager implements vscode.Disposable {
         this.currentEnvironment = '';
       }
     }
-
+    
     this._onConfigChange.fire();
   }
 
@@ -199,10 +199,14 @@ export class ConfigManager implements vscode.Disposable {
     this._onEnvironmentChange.fire();
   }
 
+  /** 获取根路径 */
+  public getRootPath() {
+    return this.rootPath;
+  }
 
   /** 获取代理服务器端口 */
   public getProxyServerPort() {
-    return this.config?.proxyServerPort || 3000;
+    return this.config?.proxyServerPort;
   }
 
   /** 获取当前环境的代理规则 */

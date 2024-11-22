@@ -12,7 +12,7 @@ import { isEqual } from "../utils/object";
 
 export class ProxyServer implements vscode.Disposable {
   private app: express.Express;
-  private port: number;
+  private port: number = 3000;
   private server: http.Server | null = null;
   private status: PROXY_SERVER_STATUS = PROXY_SERVER_STATUS.STOPPED;
 
@@ -28,19 +28,20 @@ export class ProxyServer implements vscode.Disposable {
 
   constructor(configManager: ConfigManager) {
     this.configManager = configManager;
-
-    this.port = configManager.getProxyServerPort();
     this.app = express();
 
     this.setBasicMiddleware();
-
     this.registerEvents();
   }
 
   private registerEvents() {
     this._disposables.push(
       this.configManager.onConfigChange(() => {
-        this.updateProxyRules();
+        if (this.port !== this.configManager.getProxyServerPort()) {
+          this.restart();
+        } else {
+          this.updateProxyRules();
+        }
       }),
       this.configManager.onEnvironmentChange(() => {
         this.updateProxyRules(true);
@@ -88,13 +89,15 @@ export class ProxyServer implements vscode.Disposable {
       return;
     }
 
+    this.port = this.configManager.getProxyServerPort() || 3000;
+
     this.setStatus(PROXY_SERVER_STATUS.STARTING);
 
     await this.updateProxyRules();
 
     return new Promise((resolve, reject) => {
       this.server = this.app.listen(this.port, () => {
-        console.log('代理服务器启动成功');
+        console.log(`代理服务器启动成功，端口: ${this.port}`);
         this.setStatus(PROXY_SERVER_STATUS.RUNNING);
 
         this.restartAttempts = 0;
