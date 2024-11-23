@@ -23,3 +23,12 @@ export interface ApiPlatformConfig {
     mockBaseUrl?: string;
   }[];
 }
+
+export interface ApiPlatform {
+  /** 获取单个接口OpenAPI规范 */
+  getApiOpenApiSpec(): Promise<any>;
+  /** 获取单个项目OpenAPI规范 */
+  getProjectOpenApiSpec(apiInfo: ApiPlatformConfig['apiMap'][number]): Promise<any>;
+  /** 获取多个项目OpenAPI规范 */
+  getProjectsOpenApiSpecs(apiMap: ApiPlatformConfig['apiMap']): Promise<any>;
+}

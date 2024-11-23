@@ -1,11 +1,13 @@
 import * as vscode from 'vscode';
 
 import { ConfigManager } from "./core/config-manager";
-import { StatusBarManager, SWITCH_ENVIRONMENT_COMMAND } from "./core/statusBar-manager";
+import { StatusBarManager } from "./core/statusBar-manager";
 import { ProxyServer } from "./core/proxy-server";
+import { ApiHoverProvider } from "./core/api-hover-provider";
+import { TypeGenerator } from "./core/type-generator";
 
 
-
+import { COMMANDS } from "./core/constants/command";
 
 export async function activate(context: vscode.ExtensionContext) {
   try {
@@ -16,25 +18,41 @@ export async function activate(context: vscode.ExtensionContext) {
     const proxyServer = new ProxyServer(configManager);
     await proxyServer.start();
 
-    registerCommands(context, { statusBarManager });
+    const typeGenerator = new TypeGenerator();
 
-    dispose(context, { statusBarManager, configManager });
-  } catch(error) {
+    // 注册悬停
+    const apiHoverProvider = new ApiHoverProvider(configManager);
+  
+    context.subscriptions.push(vscode.languages.registerHoverProvider([
+      { language: 'javascript', scheme: 'file' },
+      { language: 'typescript', scheme: 'file' },
+      { language: 'javascriptreact', scheme: 'file' },
+      { language: 'typescriptreact', scheme: 'file' },
+      { language: 'vue', scheme: 'file' },
+    ], apiHoverProvider));
+
+    registerCommands(context, { statusBarManager, typeGenerator });
+
+    context.subscriptions.push(statusBarManager);
+    context.subscriptions.push(configManager);
+    context.subscriptions.push(apiHoverProvider);
+    context.subscriptions.push(typeGenerator);
+  } catch(error: any) {
     console.error('扩展激活失败', error);
+
+    vscode.window.showErrorMessage(`API Helper 扩展激活失败，错误原因: ${error.message}`);
   }
 }
 
-/** 资源释放 */
-function dispose(context: vscode.ExtensionContext, { statusBarManager, configManager }: { statusBarManager: StatusBarManager, configManager: ConfigManager }) {
-  context.subscriptions.push(statusBarManager);
-  context.subscriptions.push(configManager);
-}
 
-function registerCommands(context: vscode.ExtensionContext, { statusBarManager }: { statusBarManager: StatusBarManager }) {
+function registerCommands(context: vscode.ExtensionContext, { statusBarManager, typeGenerator }: { statusBarManager: StatusBarManager, typeGenerator: TypeGenerator }) {
   context.subscriptions.push(
-    vscode.commands.registerCommand(SWITCH_ENVIRONMENT_COMMAND, () => {
+    vscode.commands.registerCommand(COMMANDS.switchEnvironment, () => {
       statusBarManager.showEnvironmentPicker();
-    })
+    }),
+    vscode.commands.registerCommand(COMMANDS.generateTypes, (apiUrl: string, method: string) => {
+      typeGenerator.generateTypeDefinition(apiUrl, method);
+    }),
   );
 }
 

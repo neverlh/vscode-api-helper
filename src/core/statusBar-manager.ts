@@ -1,8 +1,6 @@
 import * as vscode from 'vscode';
 import { ConfigManager } from './config-manager';
-
-/** 切换环境命令 */
-export const SWITCH_ENVIRONMENT_COMMAND = 'api-helper.switchEnvironment';
+import { COMMANDS } from './constants/command';
 
 export class StatusBarManager implements vscode.Disposable {
   private statusBarItem: vscode.StatusBarItem;
@@ -21,7 +19,7 @@ export class StatusBarManager implements vscode.Disposable {
       )
     );
 
-    this.statusBarItem.command = SWITCH_ENVIRONMENT_COMMAND;
+    this.statusBarItem.command = COMMANDS.switchEnvironment;
 
     // 初始更新状态栏
     this.update();

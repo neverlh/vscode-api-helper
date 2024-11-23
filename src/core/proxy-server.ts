@@ -122,10 +122,12 @@ export class ProxyServer implements vscode.Disposable {
     try {
       await this.stop();
       await this.start();
-    } catch (error) {
-      console.log('代理服务器重启失败', error);
+
+      vscode.window.showInformationMessage('代理服务器重启成功');
+    } catch (error: any) {
       this.setStatus(PROXY_SERVER_STATUS.ERROR);
-      throw error;
+      console.error('代理服务器重启失败', error);
+      vscode.window.showErrorMessage(`代理服务器重启失败，请检查配置或手动重启插件: ${error.message}`);
     }
   }
 
