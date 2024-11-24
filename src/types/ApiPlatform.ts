@@ -24,9 +24,21 @@ export interface ApiPlatformConfig {
   }[];
 }
 
+export interface ApiFoxApiNode {
+  type: string;
+  children?: ApiFoxApiNode[];
+  api?: {
+    id: number;
+    path: string;
+    method: string;
+    [k: string]: any;
+  };
+};
+
+
 export interface ApiPlatform {
   /** 获取单个接口OpenAPI规范 */
-  getApiOpenApiSpec(): Promise<any>;
+  getApiOpenApiSpec(apiUrl: string, method: string): Promise<any>;
   /** 获取单个项目OpenAPI规范 */
   getProjectOpenApiSpec(apiInfo: ApiPlatformConfig['apiMap'][number]): Promise<any>;
   /** 获取多个项目OpenAPI规范 */

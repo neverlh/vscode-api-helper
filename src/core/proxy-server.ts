@@ -303,5 +303,6 @@ export class ProxyServer implements vscode.Disposable {
     
     // 确保服务器被关闭
     this.stop();
+    console.log('ProxyServer 已被释放');
   }
 }

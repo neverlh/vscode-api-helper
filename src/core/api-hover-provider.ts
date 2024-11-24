@@ -1,8 +1,6 @@
 import * as vscode from 'vscode';
 import { ConfigManager } from "./config-manager";
-import { COMMANDS } from "./constants/command";
-
-
+import { COMMANDS } from "../constants/command";
 
 export class ApiHoverProvider implements vscode.HoverProvider, vscode.Disposable {
   private configManager: ConfigManager;

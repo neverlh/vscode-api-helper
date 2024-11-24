@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { ConfigManager } from './config-manager';
-import { COMMANDS } from './constants/command';
+import { COMMANDS } from '../constants/command';
 
 export class StatusBarManager implements vscode.Disposable {
   private statusBarItem: vscode.StatusBarItem;

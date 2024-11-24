@@ -5,9 +5,8 @@ import { StatusBarManager } from "./core/statusBar-manager";
 import { ProxyServer } from "./core/proxy-server";
 import { ApiHoverProvider } from "./core/api-hover-provider";
 import { TypeGenerator } from "./core/type-generator";
-
-
-import { COMMANDS } from "./core/constants/command";
+import { ApifoxPlatform } from "./core/apifox";
+import { COMMANDS } from "./constants/command";
 
 export async function activate(context: vscode.ExtensionContext) {
   try {
@@ -18,7 +17,9 @@ export async function activate(context: vscode.ExtensionContext) {
     const proxyServer = new ProxyServer(configManager);
     await proxyServer.start();
 
-    const typeGenerator = new TypeGenerator();
+    const apifoxPlatform = new ApifoxPlatform(configManager);
+
+    const typeGenerator = new TypeGenerator(apifoxPlatform);
 
     // 注册悬停
     const apiHoverProvider = new ApiHoverProvider(configManager);
@@ -35,6 +36,8 @@ export async function activate(context: vscode.ExtensionContext) {
 
     context.subscriptions.push(statusBarManager);
     context.subscriptions.push(configManager);
+    context.subscriptions.push(proxyServer);
+    context.subscriptions.push(apifoxPlatform);
     context.subscriptions.push(apiHoverProvider);
     context.subscriptions.push(typeGenerator);
   } catch(error: any) {
@@ -44,13 +47,12 @@ export async function activate(context: vscode.ExtensionContext) {
   }
 }
 
-
 function registerCommands(context: vscode.ExtensionContext, { statusBarManager, typeGenerator }: { statusBarManager: StatusBarManager, typeGenerator: TypeGenerator }) {
   context.subscriptions.push(
     vscode.commands.registerCommand(COMMANDS.switchEnvironment, () => {
       statusBarManager.showEnvironmentPicker();
     }),
-    vscode.commands.registerCommand(COMMANDS.generateTypes, (apiUrl: string, method: string) => {
+    vscode.commands.registerCommand(COMMANDS.generateTypes, async (apiUrl: string, method: string) => {
       typeGenerator.generateTypeDefinition(apiUrl, method);
     }),
   );
